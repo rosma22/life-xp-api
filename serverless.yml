@@ -1,0 +1,109 @@
+service: real-life-missions
+
+frameworkVersion: '3'
+
+plugins:
+  - serverless-plugin-typescript
+  - serverless-offline
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  region: us-east-1
+  stage: ${opt:stage, 'dev'}
+  environment:
+    JWT_SECRET: ${env:JWT_SECRET, 'local-dev-secret-change-in-prod'}
+    DB_HOST:     ${env:DB_HOST,     'localhost'}
+    DB_USER:     ${env:DB_USER,     'root'}
+    DB_PASSWORD: ${env:DB_PASSWORD, ''}
+    DB_NAME:     ${env:DB_NAME,     'life_missions'}
+    DB_PORT:     ${env:DB_PORT,     '3306'}
+    NODE_ENV: ${opt:stage, 'dev'}
+
+custom:
+  serverless-offline:
+    httpPort: 3000
+    host: 0.0.0.0
+    noPrependStageInUrl: true
+
+functions:
+  # Auth — public routes (no JWT required)
+  register:
+    handler: functions/users.registerHandler
+    events:
+      - http:
+          method: POST
+          path: /auth/register
+          cors: true
+
+  login:
+    handler: functions/users.loginHandler
+    events:
+      - http:
+          method: POST
+          path: /auth/login
+          cors: true
+
+  # User profile — protected routes
+  getProfile:
+    handler: functions/users.getProfileFunction
+    events:
+      - http:
+          method: GET
+          path: /users/profile
+          cors: true
+
+  updateProfile:
+    handler: functions/users.updateProfileFunction
+    events:
+      - http:
+          method: PATCH
+          path: /users/profile
+          cors: true
+
+  getProgress:
+    handler: functions/users.getProgressFunction
+    events:
+      - http:
+          method: GET
+          path: /users/progress
+          cors: true
+
+  # Missions — protected routes
+  getDailyMissions:
+    handler: functions/missions.getDailyMissionsFunction
+    events:
+      - http:
+          method: GET
+          path: /missions/daily
+          cors: true
+
+  getAllMissions:
+    handler: functions/missions.getAllMissionsFunction
+    events:
+      - http:
+          method: GET
+          path: /missions
+          cors: true
+
+  selectMissions:
+    handler: functions/missions.selectMissionsFunction
+    events:
+      - http:
+          method: POST
+          path: /missions/select
+          cors: true
+
+  completeMission:
+    handler: functions/missions.completeMissionFunction
+    events:
+      - http:
+          method: POST
+          path: /missions/{id}/complete
+          cors: true
+
+  # Scheduler — cron job (daily at 00:00 UTC)
+  dailyMissionAssignment:
+    handler: functions/scheduler.schedulerHandler
+    events:
+      - schedule: cron(0 0 * * ? *)

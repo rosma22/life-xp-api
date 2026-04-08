@@ -1,0 +1,14 @@
+{
+  "name": "real-life-missions-backend",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/functions/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "env-cmd -f .env serverless offline start",
+    "deploy": "serverless deploy"
+  },
+  "devDependencies": {
+    "env-cmd": "^10.1.0"
+  }
+}

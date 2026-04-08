@@ -1,0 +1,14 @@
+import { AuthenticatedEvent, LambdaResponse } from '../middleware/auth';
+interface DailyMissionsEvent extends AuthenticatedEvent {
+    httpMethod: string;
+    path: string;
+}
+export declare const getDailyMissionsFunction: (event: DailyMissionsEvent) => Promise<LambdaResponse>;
+interface CompleteMissionEvent extends AuthenticatedEvent {
+    httpMethod: string;
+    path: string;
+    pathParameters?: Record<string, string | undefined>;
+}
+export declare const completeMissionFunction: (event: CompleteMissionEvent) => Promise<LambdaResponse>;
+export {};
+//# sourceMappingURL=missions.d.ts.map
