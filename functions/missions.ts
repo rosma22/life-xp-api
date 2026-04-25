@@ -54,7 +54,7 @@ export const getDailyMissionsFunction = requireAuth(getDailyMissionsHandler)
 interface CompleteMissionEvent extends AuthenticatedEvent {
   httpMethod: string
   path: string
-  pathParameters?: Record<string, string | undefined>
+  body?: string | null
 }
 
 async function completeMissionHandler(
@@ -62,11 +62,16 @@ async function completeMissionHandler(
   context: HandlerContext
 ): Promise<LambdaResponse> {
   try {
-    const missionId = event.pathParameters?.id
+    let missionId: string | undefined
+    try {
+      const body = event.body ? JSON.parse(event.body) : {}
+      missionId = body.userMissionId
+    } catch {
+      return jsonResponse(400, { error: 'Invalid JSON body' })
+    }
 
-    // Requirement 10.1 — HTTP 400 for missing missionId
     if (!missionId) {
-      return jsonResponse(400, { error: 'missionId is required' })
+      return jsonResponse(400, { error: 'userMissionId is required' })
     }
 
     const result = await completeMission(context.userId, missionId)

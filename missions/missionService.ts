@@ -6,7 +6,9 @@ import {
   getActiveMissions,
   findMissionById,
   getDailyUserMissions,
+  getUserMissions,
   findUserMission,
+  findUserMissionById,
   createUserMission,
   completeMissionRow,
   hasAssignmentsToday,
@@ -143,38 +145,38 @@ export async function assignDailyMissions(): Promise<AssignmentSummary> {
 
 // ---------------------------------------------------------------------------
 // getDailyMissions — Requirement: 3.1
+// Returns all missions assigned to the user regardless of date.
 // ---------------------------------------------------------------------------
 
 export async function getDailyMissions(userId: string): Promise<UserMission[]> {
-  const today = toLocalDateString(new Date())
-  return getDailyUserMissions(userId, today)
+  return getUserMissions(userId)
 }
 
 // ---------------------------------------------------------------------------
 // completeMission — Requirements: 3.2–3.6, 8.3, 10.1
 // ---------------------------------------------------------------------------
 
-export async function completeMission(userId: string, missionId: string): Promise<CompletionResult> {
-  if (!userId || !missionId) {
-    throw new HttpError(400, 'userId and missionId are required')
+export async function completeMission(userId: string, userMissionId: string): Promise<CompletionResult> {
+  if (!userId || !userMissionId) {
+    throw new HttpError(400, 'userId and userMissionId are required')
   }
 
-  const mission = await findMissionById(missionId)
-  if (!mission) {
+  const userMission = await findUserMissionById(userMissionId)
+  if (!userMission) {
     throw new HttpError(404, 'Mission not found')
   }
 
-  const userMission = await findUserMission(userId, missionId)
-  if (!userMission) {
-    throw new HttpError(404, 'Mission not assigned to user')
+  if (userMission.userId !== userId) {
+    throw new HttpError(403, 'Forbidden')
   }
 
   if (userMission.status === 'completed') {
     throw new HttpError(409, 'Mission already completed')
   }
 
-  if (new Date() > new Date(userMission.expiresAt)) {
-    throw new HttpError(410, 'Mission expired')
+  const mission = await findMissionById(userMission.missionId)
+  if (!mission) {
+    throw new HttpError(404, 'Mission not found')
   }
 
   const now = new Date()
@@ -184,7 +186,7 @@ export async function completeMission(userId: string, missionId: string): Promis
   const streakResult   = await updateStreak(userId)
 
   return {
-    missionId,
+    missionId:  userMission.missionId,
     xpGained:   progressResult.xpGained,
     newTotalXP: progressResult.newTotalXP,
     newLevel:   progressResult.newLevel,

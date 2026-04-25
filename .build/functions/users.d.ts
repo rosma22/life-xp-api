@@ -13,5 +13,9 @@ interface PatchProfileEvent extends AuthenticatedEvent {
 }
 export declare const updateProfileFunction: (event: PatchProfileEvent) => Promise<LambdaResponse>;
 export declare const getProgressFunction: (event: AuthenticatedEvent) => Promise<LambdaResponse>;
+interface ChangePasswordEvent extends AuthenticatedEvent {
+    body?: string | null;
+}
+export declare const changePasswordFunction: (event: ChangePasswordEvent) => Promise<LambdaResponse>;
 export {};
 //# sourceMappingURL=users.d.ts.map

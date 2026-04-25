@@ -7,7 +7,7 @@ export declare function toDateString(date: Date): string;
  */
 export declare function toLocalDateString(date: Date): string;
 /**
- * Returns a new Date representing the end of the given day in local time (23:59:59.999).
+ * Returns a new Date representing the end of the given day in UTC (23:59:59.999 UTC).
  */
 export declare function endOfDayUTC(date: Date): Date;
 /**

@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getProgressFunction = exports.updateProfileFunction = exports.getProfileFunction = void 0;
+exports.changePasswordFunction = exports.getProgressFunction = exports.updateProfileFunction = exports.getProfileFunction = void 0;
 exports.registerHandler = registerHandler;
 exports.loginHandler = loginHandler;
 const userService_1 = require("../users/userService");
@@ -102,4 +102,22 @@ async function getProgressHandler(_event, context) {
     }
 }
 exports.getProgressFunction = (0, auth_1.requireAuth)(getProgressHandler);
+async function changePasswordHandler(event, context) {
+    try {
+        const body = parseBody(event.body);
+        const { currentPassword, newPassword } = body;
+        if (!currentPassword || !newPassword) {
+            return jsonResponse(400, { error: 'currentPassword and newPassword are required' });
+        }
+        if (newPassword.length < 8) {
+            return jsonResponse(400, { error: 'newPassword must be at least 8 characters' });
+        }
+        await (0, userService_1.changePassword)(context.userId, currentPassword, newPassword);
+        return jsonResponse(200, { message: 'Password updated successfully' });
+    }
+    catch (err) {
+        return handleError(err);
+    }
+}
+exports.changePasswordFunction = (0, auth_1.requireAuth)(changePasswordHandler);
 //# sourceMappingURL=users.js.map

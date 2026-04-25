@@ -6,9 +6,11 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.getActiveMissions = getActiveMissions;
 exports.findMissionById = findMissionById;
 exports.getDailyUserMissions = getDailyUserMissions;
+exports.findUserMissionById = findUserMissionById;
 exports.findUserMission = findUserMission;
 exports.createUserMission = createUserMission;
 exports.completeMissionRow = completeMissionRow;
+exports.getUserMissions = getUserMissions;
 exports.hasAssignmentsToday = hasAssignmentsToday;
 exports.getAllActiveUsers = getAllActiveUsers;
 const connection_1 = __importDefault(require("./connection"));
@@ -85,6 +87,10 @@ async function getDailyUserMissions(userId, today) {
      WHERE um.user_id = ? AND DATE(um.expires_at) = ?`, [userId, today]);
     return rows.map(toUserMission);
 }
+async function findUserMissionById(id) {
+    const [rows] = await connection_1.default.query(`${USER_MISSION_JOIN} WHERE um.id = ? LIMIT 1`, [id]);
+    return rows.length ? toUserMission(rows[0]) : null;
+}
 async function findUserMission(userId, missionId) {
     const [rows] = await connection_1.default.query(`${USER_MISSION_JOIN}
      WHERE um.user_id = ? AND um.mission_id = ?
@@ -105,6 +111,10 @@ async function createUserMission(um) {
 }
 async function completeMissionRow(id, completedAt) {
     await connection_1.default.query(`UPDATE user_missions SET status = 'completed', completed_at = ? WHERE id = ?`, [completedAt, id]);
+}
+async function getUserMissions(userId) {
+    const [rows] = await connection_1.default.query(`${USER_MISSION_JOIN} WHERE um.user_id = ?`, [userId]);
+    return rows.map(toUserMission);
 }
 async function hasAssignmentsToday(userId, today) {
     const [rows] = await connection_1.default.query(`SELECT 1 FROM user_missions WHERE user_id = ? AND DATE(expires_at) = ? LIMIT 1`, [userId, today]);

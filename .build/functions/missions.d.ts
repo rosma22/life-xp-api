@@ -7,7 +7,7 @@ export declare const getDailyMissionsFunction: (event: DailyMissionsEvent) => Pr
 interface CompleteMissionEvent extends AuthenticatedEvent {
     httpMethod: string;
     path: string;
-    pathParameters?: Record<string, string | undefined>;
+    body?: string | null;
 }
 export declare const completeMissionFunction: (event: CompleteMissionEvent) => Promise<LambdaResponse>;
 export declare const getAllMissionsFunction: (event: AuthenticatedEvent) => Promise<LambdaResponse>;

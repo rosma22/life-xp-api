@@ -7,6 +7,7 @@ interface UserRow {
   email: string
   username: string
   password_hash: string
+  description: string | null
   avatar_url: string | null
   created_at: Date
 }
@@ -17,6 +18,7 @@ function toUser(row: UserRow): User {
     email:        row.email,
     username:     row.username,
     passwordHash: row.password_hash,
+    description:  row.description ?? undefined,
     createdAt:    row.created_at.toISOString(),
   }
 }
@@ -49,6 +51,14 @@ export async function createUser(user: Omit<User, 'createdAt'>): Promise<User> {
 
 export async function updateUsername(id: string, username: string): Promise<void> {
   await pool.query('UPDATE users SET username = ? WHERE id = ?', [username, id])
+}
+
+export async function updateDescription(id: string, description: string): Promise<void> {
+  await pool.query('UPDATE users SET description = ? WHERE id = ?', [description, id])
+}
+
+export async function updatePassword(id: string, passwordHash: string): Promise<void> {
+  await pool.query('UPDATE users SET password_hash = ? WHERE id = ?', [passwordHash, id])
 }
 
 // Need mysql import for RowDataPacket type

@@ -11,12 +11,14 @@ export interface User {
   email: string
   username: string
   passwordHash: string
+  description?: string
   createdAt: string
 }
 
 export interface UserProfile {
   id: string
   username: string
+  description?: string
   level: number
   totalXP: number
   streak: number

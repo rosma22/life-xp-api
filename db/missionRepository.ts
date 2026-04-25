@@ -132,6 +132,14 @@ export async function getDailyUserMissions(userId: string, today: string): Promi
   return (rows as UserMissionRow[]).map(toUserMission)
 }
 
+export async function findUserMissionById(id: string): Promise<UserMission | null> {
+  const [rows] = await pool.query<mysql.RowDataPacket[]>(
+    `${USER_MISSION_JOIN} WHERE um.id = ? LIMIT 1`,
+    [id]
+  )
+  return rows.length ? toUserMission(rows[0] as UserMissionRow) : null
+}
+
 export async function findUserMission(userId: string, missionId: string): Promise<UserMission | null> {
   const [rows] = await pool.query<mysql.RowDataPacket[]>(
     `${USER_MISSION_JOIN}
@@ -163,6 +171,14 @@ export async function completeMissionRow(id: string, completedAt: Date): Promise
     `UPDATE user_missions SET status = 'completed', completed_at = ? WHERE id = ?`,
     [completedAt, id]
   )
+}
+
+export async function getUserMissions(userId: string): Promise<UserMission[]> {
+  const [rows] = await pool.query<mysql.RowDataPacket[]>(
+    `${USER_MISSION_JOIN} WHERE um.user_id = ?`,
+    [userId]
+  )
+  return (rows as UserMissionRow[]).map(toUserMission)
 }
 
 export async function hasAssignmentsToday(userId: string, today: string): Promise<boolean> {

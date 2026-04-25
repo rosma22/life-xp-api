@@ -33,10 +33,16 @@ async function getDailyMissionsHandler(_event, context) {
 exports.getDailyMissionsFunction = (0, auth_1.requireAuth)(getDailyMissionsHandler);
 async function completeMissionHandler(event, context) {
     try {
-        const missionId = event.pathParameters?.id;
-        // Requirement 10.1 — HTTP 400 for missing missionId
+        let missionId;
+        try {
+            const body = event.body ? JSON.parse(event.body) : {};
+            missionId = body.userMissionId;
+        }
+        catch {
+            return jsonResponse(400, { error: 'Invalid JSON body' });
+        }
         if (!missionId) {
-            return jsonResponse(400, { error: 'missionId is required' });
+            return jsonResponse(400, { error: 'userMissionId is required' });
         }
         const result = await (0, missionService_1.completeMission)(context.userId, missionId);
         return jsonResponse(200, result);

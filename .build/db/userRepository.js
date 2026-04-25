@@ -7,6 +7,8 @@ exports.findUserByEmail = findUserByEmail;
 exports.findUserById = findUserById;
 exports.createUser = createUser;
 exports.updateUsername = updateUsername;
+exports.updateDescription = updateDescription;
+exports.updatePassword = updatePassword;
 const connection_1 = __importDefault(require("./connection"));
 function toUser(row) {
     return {
@@ -14,6 +16,7 @@ function toUser(row) {
         email: row.email,
         username: row.username,
         passwordHash: row.password_hash,
+        description: row.description ?? undefined,
         createdAt: row.created_at.toISOString(),
     };
 }
@@ -33,5 +36,11 @@ async function createUser(user) {
 }
 async function updateUsername(id, username) {
     await connection_1.default.query('UPDATE users SET username = ? WHERE id = ?', [username, id]);
+}
+async function updateDescription(id, description) {
+    await connection_1.default.query('UPDATE users SET description = ? WHERE id = ?', [description, id]);
+}
+async function updatePassword(id, passwordHash) {
+    await connection_1.default.query('UPDATE users SET password_hash = ? WHERE id = ?', [passwordHash, id]);
 }
 //# sourceMappingURL=userRepository.js.map

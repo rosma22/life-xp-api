@@ -3,6 +3,7 @@ service: real-life-missions
 frameworkVersion: '3'
 
 plugins:
+  - serverless-dotenv-plugin
   - serverless-plugin-typescript
   - serverless-offline
 
@@ -69,7 +70,23 @@ functions:
           path: /users/progress
           cors: true
 
+  changePassword:
+    handler: functions/users.changePasswordFunction
+    events:
+      - http:
+          method: PATCH
+          path: /users/password
+          cors: true
+
   # Missions — protected routes
+  completeMission:
+    handler: functions/missions.completeMissionFunction
+    events:
+      - http:
+          method: POST
+          path: user-missions/complete
+          cors: true
+
   getDailyMissions:
     handler: functions/missions.getDailyMissionsFunction
     events:
@@ -92,14 +109,6 @@ functions:
       - http:
           method: POST
           path: /missions/select
-          cors: true
-
-  completeMission:
-    handler: functions/missions.completeMissionFunction
-    events:
-      - http:
-          method: POST
-          path: /missions/{id}/complete
           cors: true
 
   # Scheduler — cron job (daily at 00:00 UTC)

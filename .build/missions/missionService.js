@@ -117,38 +117,38 @@ async function assignDailyMissions() {
 }
 // ---------------------------------------------------------------------------
 // getDailyMissions — Requirement: 3.1
+// Returns all missions assigned to the user regardless of date.
 // ---------------------------------------------------------------------------
 async function getDailyMissions(userId) {
-    const today = (0, dateUtils_1.toLocalDateString)(new Date());
-    return (0, missionRepository_1.getDailyUserMissions)(userId, today);
+    return (0, missionRepository_1.getUserMissions)(userId);
 }
 // ---------------------------------------------------------------------------
 // completeMission — Requirements: 3.2–3.6, 8.3, 10.1
 // ---------------------------------------------------------------------------
-async function completeMission(userId, missionId) {
-    if (!userId || !missionId) {
-        throw new HttpError(400, 'userId and missionId are required');
+async function completeMission(userId, userMissionId) {
+    if (!userId || !userMissionId) {
+        throw new HttpError(400, 'userId and userMissionId are required');
     }
-    const mission = await (0, missionRepository_1.findMissionById)(missionId);
-    if (!mission) {
+    const userMission = await (0, missionRepository_1.findUserMissionById)(userMissionId);
+    if (!userMission) {
         throw new HttpError(404, 'Mission not found');
     }
-    const userMission = await (0, missionRepository_1.findUserMission)(userId, missionId);
-    if (!userMission) {
-        throw new HttpError(404, 'Mission not assigned to user');
+    if (userMission.userId !== userId) {
+        throw new HttpError(403, 'Forbidden');
     }
     if (userMission.status === 'completed') {
         throw new HttpError(409, 'Mission already completed');
     }
-    if (new Date() > new Date(userMission.expiresAt)) {
-        throw new HttpError(410, 'Mission expired');
+    const mission = await (0, missionRepository_1.findMissionById)(userMission.missionId);
+    if (!mission) {
+        throw new HttpError(404, 'Mission not found');
     }
     const now = new Date();
     await (0, missionRepository_1.completeMissionRow)(userMission.id, now);
     const progressResult = await (0, progressService_1.awardXP)(userId, mission.xpReward);
     const streakResult = await (0, progressService_1.updateStreak)(userId);
     return {
-        missionId,
+        missionId: userMission.missionId,
         xpGained: progressResult.xpGained,
         newTotalXP: progressResult.newTotalXP,
         newLevel: progressResult.newLevel,

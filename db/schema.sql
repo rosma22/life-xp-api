@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS users (
   email         VARCHAR(255) NOT NULL UNIQUE,
   username      VARCHAR(100) NOT NULL,
   password_hash VARCHAR(255) NOT NULL,
+  description   VARCHAR(500) NULL,
   avatar_url    VARCHAR(500) NULL,
   created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

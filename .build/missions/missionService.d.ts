@@ -8,5 +8,5 @@ export declare function saveMissionsForUser(userId: string, missionIds: string[]
 export declare function selectMissionsForUser(user: User, catalog: Mission[]): Mission[];
 export declare function assignDailyMissions(): Promise<AssignmentSummary>;
 export declare function getDailyMissions(userId: string): Promise<UserMission[]>;
-export declare function completeMission(userId: string, missionId: string): Promise<CompletionResult>;
+export declare function completeMission(userId: string, userMissionId: string): Promise<CompletionResult>;
 //# sourceMappingURL=missionService.d.ts.map

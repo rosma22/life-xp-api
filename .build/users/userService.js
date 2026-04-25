@@ -37,11 +37,13 @@ exports.userStore = exports.HttpError = void 0;
 exports.registerUser = registerUser;
 exports.loginUser = loginUser;
 exports.getUserProfile = getUserProfile;
+exports.changePassword = changePassword;
 exports.updateUserProfile = updateUserProfile;
 const bcrypt = __importStar(require("bcryptjs"));
 const jwt = __importStar(require("jsonwebtoken"));
 const uuid_1 = require("uuid");
 const userRepository_1 = require("../db/userRepository");
+const missionRepository_1 = require("../db/missionRepository");
 // ---------------------------------------------------------------------------
 // Custom HTTP errors
 // ---------------------------------------------------------------------------
@@ -69,6 +71,7 @@ function buildProfileFromUser(user) {
     return {
         id: user.id,
         username: user.username,
+        description: user.description,
         level: 1,
         totalXP: 0,
         streak: 0,
@@ -92,7 +95,7 @@ async function registerUser(data) {
     });
     const token = signToken(user.id);
     const profile = buildProfileFromUser(user);
-    return { user: profile, token };
+    return { user: profile, token, missions: [] };
 }
 // ---------------------------------------------------------------------------
 // loginUser — Requirements: 1.3, 1.4
@@ -109,7 +112,8 @@ async function loginUser(credentials) {
     }
     const token = signToken(user.id);
     const profile = buildProfileFromUser(user);
-    return { user: profile, token };
+    const missions = await (0, missionRepository_1.getUserMissions)(user.id);
+    return { user: profile, token, missions };
 }
 // ---------------------------------------------------------------------------
 // getUserProfile — Requirements: 7.1, 7.2, 8.4
@@ -122,8 +126,18 @@ async function getUserProfile(userId) {
     return buildProfileFromUser(user);
 }
 // ---------------------------------------------------------------------------
-// updateUserProfile — Requirements: 7.3, 8.4
+// changePassword — PATCH /users/password
 // ---------------------------------------------------------------------------
+async function changePassword(userId, currentPassword, newPassword) {
+    const user = await (0, userRepository_1.findUserById)(userId);
+    if (!user)
+        throw new HttpError(404, 'User not found');
+    const match = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!match)
+        throw new HttpError(401, 'Current password is incorrect');
+    const hash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
+    await (0, userRepository_1.updatePassword)(userId, hash);
+}
 async function updateUserProfile(userId, data) {
     const user = await (0, userRepository_1.findUserById)(userId);
     if (!user) {
@@ -132,6 +146,10 @@ async function updateUserProfile(userId, data) {
     if (data.username) {
         await (0, userRepository_1.updateUsername)(userId, data.username);
         user.username = data.username;
+    }
+    if (data.description !== undefined) {
+        await (0, userRepository_1.updateDescription)(userId, data.description);
+        user.description = data.description;
     }
     return buildProfileFromUser(user);
 }

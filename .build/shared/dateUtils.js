@@ -20,11 +20,11 @@ function toLocalDateString(date) {
     return `${y}-${m}-${d}`;
 }
 /**
- * Returns a new Date representing the end of the given day in local time (23:59:59.999).
+ * Returns a new Date representing the end of the given day in UTC (23:59:59.999 UTC).
  */
 function endOfDayUTC(date) {
     const end = new Date(date);
-    end.setHours(23, 59, 59, 999);
+    end.setUTCHours(23, 59, 59, 999);
     return end;
 }
 /**

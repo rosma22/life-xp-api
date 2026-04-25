@@ -3,6 +3,7 @@ import {
   loginUser,
   getUserProfile,
   updateUserProfile,
+  changePassword,
   HttpError,
 } from '../users/userService'
 import { getUserProgress } from '../progress/progressService'
@@ -150,3 +151,39 @@ async function getProgressHandler(
 }
 
 export const getProgressFunction = requireAuth(getProgressHandler)
+
+// ---------------------------------------------------------------------------
+// PATCH /users/password
+// ---------------------------------------------------------------------------
+
+interface ChangePasswordEvent extends AuthenticatedEvent {
+  body?: string | null
+}
+
+async function changePasswordHandler(
+  event: ChangePasswordEvent,
+  context: HandlerContext
+): Promise<LambdaResponse> {
+  try {
+    const body = parseBody(event.body)
+    const { currentPassword, newPassword } = body as {
+      currentPassword?: string
+      newPassword?: string
+    }
+
+    if (!currentPassword || !newPassword) {
+      return jsonResponse(400, { error: 'currentPassword and newPassword are required' })
+    }
+
+    if (newPassword.length < 8) {
+      return jsonResponse(400, { error: 'newPassword must be at least 8 characters' })
+    }
+
+    await changePassword(context.userId, currentPassword, newPassword)
+    return jsonResponse(200, { message: 'Password updated successfully' })
+  } catch (err) {
+    return handleError(err)
+  }
+}
+
+export const changePasswordFunction = requireAuth(changePasswordHandler)

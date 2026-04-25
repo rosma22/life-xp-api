@@ -1,13 +1,16 @@
 import * as bcrypt from 'bcryptjs'
 import * as jwt from 'jsonwebtoken'
 import { v4 as uuidv4 } from 'uuid'
-import { User, UserProfile } from '../shared/types'
+import { User, UserMission, UserProfile } from '../shared/types'
 import {
   findUserByEmail,
   findUserById,
   createUser,
   updateUsername,
+  updateDescription,
+  updatePassword,
 } from '../db/userRepository'
+import { getUserMissions } from '../db/missionRepository'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -27,6 +30,7 @@ export interface Credentials {
 export interface AuthResult {
   user: UserProfile
   token: string
+  missions: UserMission[]
 }
 
 // ---------------------------------------------------------------------------
@@ -59,11 +63,12 @@ function signToken(userId: string): string {
 
 function buildProfileFromUser(user: User): UserProfile {
   return {
-    id:       user.id,
-    username: user.username,
-    level:    1,
-    totalXP:  0,
-    streak:   0,
+    id:          user.id,
+    username:    user.username,
+    description: user.description,
+    level:       1,
+    totalXP:     0,
+    streak:      0,
   }
 }
 
@@ -89,7 +94,7 @@ export async function registerUser(data: RegisterInput): Promise<AuthResult> {
 
   const token   = signToken(user.id)
   const profile = buildProfileFromUser(user)
-  return { user: profile, token }
+  return { user: profile, token, missions: [] }
 }
 
 // ---------------------------------------------------------------------------
@@ -109,9 +114,10 @@ export async function loginUser(credentials: Credentials): Promise<AuthResult> {
     throw new HttpError(401, 'Invalid credentials')
   }
 
-  const token   = signToken(user.id)
-  const profile = buildProfileFromUser(user)
-  return { user: profile, token }
+  const token    = signToken(user.id)
+  const profile  = buildProfileFromUser(user)
+  const missions = await getUserMissions(user.id)
+  return { user: profile, token, missions }
 }
 
 // ---------------------------------------------------------------------------
@@ -127,8 +133,23 @@ export async function getUserProfile(userId: string): Promise<UserProfile> {
 }
 
 // ---------------------------------------------------------------------------
-// updateUserProfile — Requirements: 7.3, 8.4
+// changePassword — PATCH /users/password
 // ---------------------------------------------------------------------------
+
+export async function changePassword(
+  userId: string,
+  currentPassword: string,
+  newPassword: string
+): Promise<void> {
+  const user = await findUserById(userId)
+  if (!user) throw new HttpError(404, 'User not found')
+
+  const match = await bcrypt.compare(currentPassword, user.passwordHash)
+  if (!match) throw new HttpError(401, 'Current password is incorrect')
+
+  const hash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS)
+  await updatePassword(userId, hash)
+}
 
 export async function updateUserProfile(
   userId: string,
@@ -142,6 +163,11 @@ export async function updateUserProfile(
   if (data.username) {
     await updateUsername(userId, data.username)
     user.username = data.username
+  }
+
+  if (data.description !== undefined) {
+    await updateDescription(userId, data.description)
+    user.description = data.description
   }
 
   return buildProfileFromUser(user)
